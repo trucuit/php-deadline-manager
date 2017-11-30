@@ -1,23 +1,25 @@
 <?php
 $listItem = empty($this->listItem) ? [] : $this->listItem;
+$arrURL = explode("/", $this->arrParam['url']);
 $url = array(
-    'add' => URL::createLink('admin', 'author', 'addAjax'),
-    'active' => URL::createLink('admin', 'author', 'status', ['type' => 1]),
-    'inactive' => URL::createLink('admin', 'author', 'status', ['type' => 0]),
-    'delete' => URL::createLink('admin', 'author', 'delete'),
+    'add' => URL::createLink('admin', $this->arrParam['controller'], 'add'),
+    'edit' => URL::createLink('admin', $this->arrParam['controller'], 'edit'),
+    'delete' => URL::createLink('admin', $this->arrParam['controller'], 'delete'),
+    'active' => URL::createLink('admin', $this->arrParam['controller'], 'status', ['type' => 1]),
+    'inactive' => URL::createLink('admin', $this->arrParam['controller'], 'status', ['type' => 0]),
 );
 ?>
-<div class="content-wrapper category" style="min-height: 915.8px;">
+<div class="content-wrapper" style="min-height: 915.8px;" id="content">
     <!-- Content Header (Page header) -->
     <section class="content-header">
         <h1>
-            Manage Author
+            Manage <?php echo ucfirst($arrURL[1]) ?>
             <small>List</small>
         </h1>
         <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
-            <li><a href="#">Author</a></li>
-            <li class="active">List</li>
+            <li><a href="#"><i class="fa fa-dashboard"></i><?php echo ucfirst($arrURL[0]) ?></a></li>
+            <li><a href="#"><?php echo ucfirst($arrURL[1]) ?></a></li>
+            <li class="active"><?php echo ucfirst($arrURL[2]) ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -26,8 +28,8 @@ $url = array(
             <div class="col-xs-12">
                 <div class="box">
                     <div class="box-header text-center">
-                        <button class="btn btn-app" data-toggle="modal" data-target="#modal-add"
-                                onclick="javascript:ajaxAdd('<?php echo $url['add'] ?>')"
+                        <button class="btn btn-app"
+                                onclick="javascript:submitForm('<?php echo $url['add'] ?>')"
                         >
                             <i class="fa fa-plus-square-o"></i> Add
                         </button>
@@ -75,19 +77,15 @@ $url = array(
                                             </thead>
                                             <tbody>
                                             <?php
-                                            foreach ($listItem as $key => $value) {
-                                                $urlEdit = URL::createLink('admin', 'author', 'ajaxEdit', ['id' => $value['id']]);
-                                                $urlDelete = URL::createLink('admin', 'author', 'delete', ['id' => $value['id']])
-                                                ?>
+                                            foreach ($listItem as $key => $value) { ?>
                                                 <tr role="row" class="odd">
                                                     <td>
                                                         <input type="checkbox" name="cid[]"
                                                                value="<?php echo $value['id'] ?>">
                                                     </td>
                                                     <td class="sorting_1">
-                                                        <a href="" data-toggle="modal"
-                                                           data-target="#modal-edit"
-                                                           onclick="javascript:ajaxEdit('<?php echo $urlEdit ?>')"
+                                                        <a href="#"
+                                                           onclick="submitForm('<?php echo $url['edit'] . "&id=" . $value['id'] ?>')"
                                                         >
                                                             <?php echo $value['name'] ?>
                                                         </a>
@@ -108,7 +106,7 @@ $url = array(
                                                     <td><?php echo $value['modified_by'] ?></td>
                                                     <td class="text-center status">
                                                         <?php
-                                                        $onclick = URL::createLink('admin', 'course', 'ajaxStatus', ['id' => $value['id'], 'status' => $value['status']]);
+                                                        $onclick = URL::createLink('admin', DB_TBAUTHOR, 'ajaxStatus', ['id' => $value['id'], 'status' => $value['status']]);
                                                         echo '<i onclick="javascript:ajaxStatus(\'' . $onclick . '\')" id="status-' . $value['id'] . '">' . ($value['status'] ? 'on' : 'off') . '</i>';
                                                         ?>
                                                     </td>
@@ -134,75 +132,3 @@ $url = array(
     <!-- /.content -->
 </div>
 
-<!-- Modal -->
-
-<form class="form-horizontal form-add-author" action="#" method="post" enctype="multipart/form-data" id="form-add">
-    <div class="modal fade" id="modal-add">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span></button>
-                    <h4 class="modal-title">Add Author</h4>
-                </div>
-                <div class="modal-body">
-                    <p>One fine body…</p>
-                </div>
-                <div class="box-footer text-center">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary submit-form" id="save-close">Save & Close</button>
-                    <button type="submit" class="btn btn-primary submit-form" id="save-new">Save & New</button>
-                </div>
-            </div>
-        </div>
-        <div id="xoay">
-            <div id="loader" style="display: none"></div>
-        </div>
-    </div>
-</form>
-<form class="form-horizontal form-edit-author" action="#" method="post" enctype="multipart/form-data"
-      id="form-edit">
-    <div class="modal fade" id="modal-edit">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span></button>
-                    <h4 class="modal-title">Edit Author</h4>
-                </div>
-                <div class="modal-body">
-                    <p>One fine body…</p>
-                </div>
-                <div class="box-footer text-center">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary submit-form">Save</button>
-                </div>
-            </div>
-
-        </div>
-        <div id="xoay">
-            <div id="loader" style="display: none"></div>
-        </div>
-    </div>
-</form>
-<!-- Show Video -->
-<div class="modal fade in" id="modal-show-video">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <a type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">×</span></a>
-                <h4 class="modal-title">List Video</h4>
-            </div>
-            <div class="modal-body">
-            </div>
-            <div class="box-footer text-center">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                <!--                <a class="btn btn-primary" id="youtube" target="_blank">Youtube</a>-->
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<!-- /.Modal -->
